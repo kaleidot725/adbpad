@@ -1,24 +1,27 @@
 [versions]
-kotlin="2.3.10"
-kotlin_serialization="1.10.0"
-kotlin_coroutines="1.10.2"
+kotlin = "2.3.10"
+kotlin_serialization = "1.10.0"
+kotlin_coroutines = "1.10.2"
 kotlin_result = "2.0.1"
 compose_hot_reload = "1.0.0"
-compose="1.10.1"
-ktlint_plugin="14.0.1"
-adam="0.5.10"
-junit="6.0.3"
-koin="4.1.1"
-system_theme_detector="3.9.1"
+compose = "1.10.1"
+ktlint_plugin = "14.0.1"
+dadb = "2.0.0"
+junit = "6.0.3"
+koin = "4.1.1"
+system_theme_detector = "3.9.1"
 ktor = "3.4.0"
 lucide = "1.1.0"
 coil = "3.4.0"
 zoomable = "2.11.1"
 scrcpy_kt = "1.9.0"
-pulse_mvi = "0.3.0"
+pulse_platform = "v4.7.0"
+konsist = "0.17.3"
+navigation3 = "1.1.1"
+jewel = "0.36.0-261.24374.85"
 
 [libraries]
-adam = { module = "com.malinskiy.adam:adam", version.ref = "adam" }
+dadb = { module = "dev.mobile:dadb", version.ref = "dadb" }
 kotlin_coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlin_coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlin_coroutines" }
 kotlin_serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlin_serialization" }
@@ -33,13 +36,18 @@ lucide = { module = "com.composables:icons-lucide", version.ref = "lucide" }
 coil = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 zoomable = { module = "net.engawapg.lib:zoomable", version.ref = "zoomable" }
 scrcpy-kt = { module = "com.github.kaleidot725:ScrcpyKt", version.ref = "scrcpy_kt" }
-pulse-mvi = { module = "com.github.kaleidot725:PulseMVI", version.ref = "pulse_mvi" }
+pulse-mvi-desktop = { module = "com.github.kaleidot725.PulsePlatform:mvi-desktop", version.ref = "pulse_platform" }
+pulse-navigation-desktop = { module = "com.github.kaleidot725.PulsePlatform:navigation-desktop", version.ref = "pulse_platform" }
+pulse-architecture = { module = "com.github.kaleidot725.PulsePlatform:architecture", version.ref = "pulse_platform" }
+konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+jewel-int-ui-standalone = { module = "org.jetbrains.jewel:jewel-int-ui-standalone", version.ref = "jewel" }
+jewel-int-ui-decorated-window = { module = "org.jetbrains.jewel:jewel-int-ui-decorated-window", version.ref = "jewel" }
 
 [plugins]
 multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-hot-reload = { id = "org.jetbrains.compose.hot-reload", version.ref = "compose_hot_reload" }
-
 compose = { id = "org.jetbrains.compose", version.ref = "compose" }
 kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint_plugin" }
