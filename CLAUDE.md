@@ -5,74 +5,84 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Build Commands
 
 ```bash
-# Compile (use this to verify changes — always run without piping)
-./gradlew compileKotlinJvm
+# Compile all JVM targets
+./gradlew :app:compileKotlinJvm
+
+# Run desktop application
+./gradlew :app:run
 
 # Run with hot reload (development)
-./gradlew runHot
+./gradlew :app:runHot
 
-# Run tests
-./gradlew test
+# Run all tests (including PulsePlatform Konsist convention tests)
+./gradlew allTests
 
 # Lint check / format
 ./gradlew ktlintCheck
 ./gradlew ktlintFormat
 
 # Package installers
-./gradlew packageDmg   # macOS
-./gradlew packageMsi   # Windows
+./gradlew :app:packageDmg   # macOS
+./gradlew :app:packageMsi   # Windows
 ```
 
-## Module Structure
+## Module Structure (PulsePlatform v4.7.0)
 
 ```
-:core:mvi    → MVI base classes (MVIBase, MVIState, MVIAction, MVISideEffect, MVIContent composables)
-:core:utils  → Coroutine utilities
-:domain      → Models, repository interfaces, use cases
-:data        → Repository implementations, file I/O (TOML-based persistence)
-:view        → Reusable stateless Compose UI components and layout primitives
-main (root)  → Screens, StateHolders, Koin DI modules, app entry point
+:app                    → Entry point (Main.kt, AdbPadApp.kt), Navigation 3, Koin DI modules, PulsePlatformConventionTest
+:feature:main           → MainHost, MainContainer, MainContent + TopContent
+:feature:command        → CommandHost, CommandContainer, CommandContent
+:feature:text           → TextCommandHost, TextCommandContainer, TextCommandContent
+:feature:screenshot     → ScreenshotHost, ScreenshotContainer, ScreenshotContent
+:feature:newdisplay     → ScrcpyNewDisplayHost, ScrcpyNewDisplayContainer, ScrcpyNewDisplayContent
+:feature:appmanager     → AppManagerHost, AppManagerContainer, AppManagerContent
+:feature:setting        → SettingHost, SettingContainer, SettingContent
+:feature:devicesetting  → DeviceSettingsHost, DeviceSettingsContainer, DeviceSettingsContent
+:core:domain            → Framework/platform/text-free models, repository interfaces (Flow/StateFlow/Result<V, AdbPadError>), multi-step use cases
+:core:data              → dadb 2.0.0 AdbClient, JSON persistence (*FileCreator), repository implementations
+:core:ui                → Unified UI layer: theme/ (AdbPadTheme, UserColor), strings/ (AppStrings, LocalAppStrings), and reusable components split by kind
+:core:util              → Shared utilities (ClipBoardUtils)
 ```
 
-Dependency direction: `main` → `view`, `data`, `domain`, `core:*`. Never import `main` from submodules.
+Dependency direction:
+- `:app` → `:feature:*`, `:core:data`, `:core:domain`, `:core:ui`, `:core:util`
+- `:feature:*` → `:core:domain`, `:core:ui`, `:core:util` (features never depend on each other or `:core:data`)
+- `:core:data` → `:core:domain`
+- `:core:ui` → `:core:domain`
+- `:core:domain` → nothing
 
-## Architecture: MVI
+## Architecture: PulsePlatform v4.7.0 (MVI + Navigation 3 + Konsist)
 
-Every screen follows the same pattern:
+Each feature follows the PulsePlatform desktop layout:
 
-- **`*State : MVIState`** — immutable data class holding all UI state
-- **`*Action : MVIAction`** — sealed class of user intents
-- **`*SideEffect : MVISideEffect`** — sealed class for one-time events (navigation, toasts)
-- **`*StateHolder : MVIBase<State, Action, SideEffect>`** — handles actions, calls use cases, emits state
-- **`*Screen.kt`** — stateless Composable receiving state + onAction lambda
+- **`*Host.kt`** — feature root composable creating ViewModels (`rememberPulseViewModel`) and Container (`rememberPulseContainer`) and wrapping contents in `PulseHost`
+- **`*Container.kt`** — `PulseContainer<Broadcast, Unicast>` coordinating contents within the feature
+- **`*Contracts.kt`** — `PulseBroadcast` / `PulseUnicast` (at feature root) and `PulseState` / `PulseAction` / `PulseEvent` (beside each `PulseViewModel`)
+- **`content/<name>/*Content.kt`** — binds a `PulseViewModel` via `PulseContent`
+- **`content/<name>/*ViewModel.kt`** — `PulseViewModel<State, Action, Event, Broadcast, Unicast>` (no `var` properties; store state in `PulseState` or use `AtomicReference` for `Job`)
+- **`section/` & `component/`** — pure stateless composables taking data and callbacks only, one public composable per file with a matching `@Preview` named `<Name>_Preview`
 
-`MVIBase.update { }` mutates state. `MVIBase.sideEffect(effect)` emits one-time events.
+Architectural conventions are enforced automatically via `PulsePlatformConventionTest` (`:app:jvmTest`), which runs:
+- `assertPulseMviConventions()`
+- `assertPulseDomainConventions()`
+- `assertPulseModuleConventions()`
+- `assertPulseKoinConventions()`
+- `assertPulseResourceConventions()`
 
-In Compose, wire them with `MVIChildContent(mvi = stateHolder) { state, onAction -> Screen(...) }`.
+## ADB Communication (`dadb`)
 
-## Layout Components (`:view`)
-
-`ScreenLayout` — top-level shell: top bar, navigation rail, content area, right panel, dialog overlay.
-
-`ThreePaneLayout(splitterState, left, center?, right?)` — resizable left pane + fixed-width right pane (default 300dp via `rightWidth`). Each slot is individually wrapped in a floating `Surface(RoundedCornerShape(12.dp))`. Gap between panes is created via content padding (not a visible divider). Used by Text, Screenshot, ScrcpyNewDisplay screens.
-
-`HorizontalPaneLayout(splitterState, first, second)` — two-pane resizable split. Both panes are individually floating Surfaces.
-
-Island Theme rule: **do not set `background(colorScheme.background)` inside these layout slots** — it overrides the Surface and breaks the floating appearance.
+All ADB communication is implemented in `:core:data` via `AdbClient` using `dev.mobile:dadb:2.0.0` (`AdbServer.createDadb`), supporting custom ADB server ports, device listing (`host:devices`), shell execution, raw stream capture (`exec:screencap -p`), sync `push`/`pull`, APK installation (`dadb.install`), and ADB server start/restart.
 
 ## Dependency Injection (Koin)
 
-Three modules in `main/di/`:
-- `domainModule` — all use cases as `factory {}`
-- `repositoryModule` — repositories as `single {}` or `factory {}`
-- `stateHolderModule` — state holders as `factory {}`
-
-Initialized in `Main.kt` via `startKoin { modules(...) }`.
+All Koin modules are declared exclusively in `:app` (`app/src/jvmMain/kotlin/jp/kaleidot725/adbpad/di/`):
+- `dataModule` — `AdbClient`, file creators, and repository implementations
+- `domainModule` — domain use cases
+- `featureModule` — feature ViewModels and Containers
 
 ## Key Conventions
 
-- Source sets use non-standard paths: `main/kotlin/` and `test/kotlin/` (configured in each module's `build.gradle.kts`)
-- `Language` object in `:domain` holds all UI strings (no Android string resources)
-- `UserColor` in `:view` provides theme-aware colors (`getSplitterColor()`, `getFloatingBackgroundColor()`)
-- Color scheme: `background` = outer shell color, `surface` = floating panel color — keep these roles consistent
-- Data is persisted as TOML files in the user config directory via `*FileCreator` classes in `:data`
+- Standard Kotlin Multiplatform source sets: `src/jvmMain/kotlin/` and `src/jvmTest/kotlin/`
+- `AdbPadTheme` and `UserColor` live in `:core:ui` (`jp.kaleidot725.adbpad.ui.theme`)
+- `AppStrings` and `LocalAppStrings` live in `:core:ui` (`jp.kaleidot725.adbpad.ui.strings`) with English, Japanese, Chinese, and Turkish translations
+- Island Theme rule: do not set `background(colorScheme.background)` inside `ThreePaneLayout` / `HorizontalPaneLayout` / `VerticalPaneLayout` slots

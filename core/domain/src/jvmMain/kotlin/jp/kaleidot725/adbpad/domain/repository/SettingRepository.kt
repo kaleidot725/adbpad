@@ -1,34 +1,41 @@
 package jp.kaleidot725.adbpad.domain.repository
 
-import jp.kaleidot725.adbpad.domain.model.language.Language
+import com.github.michaelbull.result.Result
+import jp.kaleidot725.adbpad.domain.model.error.AdbPadError
+import jp.kaleidot725.adbpad.domain.model.language.LanguageType
 import jp.kaleidot725.adbpad.domain.model.setting.AccentColor
 import jp.kaleidot725.adbpad.domain.model.setting.Appearance
+import jp.kaleidot725.adbpad.domain.model.setting.FontScale
 import jp.kaleidot725.adbpad.domain.model.setting.ScrcpySettings
 import jp.kaleidot725.adbpad.domain.model.setting.SdkPath
 import jp.kaleidot725.adbpad.domain.model.setting.WindowSize
 
 interface SettingRepository {
-    suspend fun updateAppearance(appearance: Appearance): Boolean
+    suspend fun updateAppearance(appearance: Appearance): Result<Unit, AdbPadError>
 
-    suspend fun getAppearance(): Appearance
+    suspend fun getAppearance(): Result<Appearance, AdbPadError>
 
-    suspend fun updateWindowSize(size: WindowSize): Boolean
+    suspend fun updateWindowSize(size: WindowSize): Result<Unit, AdbPadError>
 
-    suspend fun getWindowSize(): WindowSize
+    suspend fun getWindowSize(): Result<WindowSize, AdbPadError>
 
-    suspend fun updateSdkPath(sdkPath: SdkPath): Boolean
+    suspend fun updateSdkPath(sdkPath: SdkPath): Result<Unit, AdbPadError>
 
-    suspend fun getSdkPath(): SdkPath
+    suspend fun getSdkPath(): Result<SdkPath, AdbPadError>
 
-    suspend fun updateLanguage(language: Language.Type): Boolean
+    suspend fun updateLanguage(language: LanguageType): Result<Unit, AdbPadError>
 
-    suspend fun getLanguage(): Language.Type
+    suspend fun getLanguage(): Result<LanguageType, AdbPadError>
 
-    suspend fun updateScrcpySettings(scrcpySettings: ScrcpySettings): Boolean
+    suspend fun updateScrcpySettings(scrcpySettings: ScrcpySettings): Result<Unit, AdbPadError>
 
-    suspend fun getScrcpySettings(): ScrcpySettings
+    suspend fun getScrcpySettings(): Result<ScrcpySettings, AdbPadError>
 
-    suspend fun updateAccentColor(accentColor: AccentColor): Boolean
+    suspend fun updateAccentColor(accentColor: AccentColor): Result<Unit, AdbPadError>
 
-    suspend fun getAccentColor(): AccentColor
+    suspend fun getAccentColor(): Result<AccentColor, AdbPadError>
+
+    suspend fun updateFontScale(fontScale: FontScale): Result<Unit, AdbPadError>
+
+    suspend fun getFontScale(): Result<FontScale, AdbPadError>
 }

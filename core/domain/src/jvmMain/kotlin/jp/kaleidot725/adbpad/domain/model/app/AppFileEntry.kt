@@ -56,10 +56,3 @@ sealed interface AppFileEntry {
         override val type: AppFileType = AppFileType.Other
     }
 }
-
-enum class AppFileType {
-    File,
-    Directory,
-    Link,
-    Other,
-}

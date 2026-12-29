@@ -1,23 +1,11 @@
 package jp.kaleidot725.adbpad.domain.model.command
 
-import jp.kaleidot725.adbpad.domain.model.language.Language
+sealed interface ScreenshotCommand {
+    data object Dark : ScreenshotCommand
 
-interface ScreenshotCommand {
-    val title: String
+    data object Light : ScreenshotCommand
 
-    data object Dark : ScreenshotCommand {
-        override val title: String get() = Language.screenshotTakeByDarkTheme
-    }
+    data object Current : ScreenshotCommand
 
-    data object Light : ScreenshotCommand {
-        override val title: String get() = Language.screenshotTakeByLightTheme
-    }
-
-    data object Current : ScreenshotCommand {
-        override val title: String get() = Language.screenshotTakeByCurrentTheme
-    }
-
-    data object Both : ScreenshotCommand {
-        override val title: String get() = Language.screenshotTakeByBothTheme
-    }
+    data object Both : ScreenshotCommand
 }

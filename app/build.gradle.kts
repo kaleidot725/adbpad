@@ -1,5 +1,7 @@
 @file:OptIn(ExperimentalComposeLibrary::class)
 
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.compose.reload.gradle.ComposeHotRun
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag
@@ -24,11 +26,18 @@ kotlin {
     sourceSets {
         val jvmMain by getting {
             dependencies {
-                implementation(compose.desktop.currentOs)
+                implementation(compose.desktop.currentOs) {
+                    exclude(group = "org.jetbrains.compose.material")
+                }
                 implementation(compose.desktop.components.splitPane)
                 implementation(compose.material3)
+                implementation(libs.jewel.int.ui.standalone)
+                implementation(libs.jewel.int.ui.decorated.window)
+                implementation(libs.lucide)
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(libs.koin)
+                implementation(libs.ktor.core)
+                implementation(libs.ktor.client.okhttp)
                 implementation(libs.pulse.mvi.desktop)
                 implementation(libs.pulse.navigation.desktop)
                 implementation(libs.navigation3.ui)
@@ -57,6 +66,16 @@ kotlin {
 
 compose.desktop {
     application {
+        javaHome =
+            javaToolchains
+                .launcherFor {
+                    languageVersion.set(JavaLanguageVersion.of(21))
+                    vendor.set(JvmVendorSpec.JETBRAINS)
+                }.get()
+                .metadata
+                .installationPath
+                .asFile
+                .absolutePath
         mainClass = "jp.kaleidot725.adbpad.MainKt"
         buildTypes.release {
             proguard.isEnabled = false
@@ -66,7 +85,7 @@ compose.desktop {
             packageName = "AdbPad"
             packageVersion = "3.9.0"
             description = "Android Debug Bridge GUI Application for easier device management"
-            copyright = "© 2025 kaleidot725. All rights reserved."
+            copyright = "© 2026 kaleidot725. All rights reserved."
             vendor = "kaleidot725"
 
             modules("jdk.management")

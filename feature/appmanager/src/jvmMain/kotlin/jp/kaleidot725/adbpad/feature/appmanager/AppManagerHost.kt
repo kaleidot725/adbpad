@@ -1,9 +1,8 @@
 package jp.kaleidot725.adbpad.feature.appmanager
 
 import androidx.compose.runtime.Composable
-import jp.kaleidot725.adbpad.ui.screen.app.AppScreen
-import jp.kaleidot725.adbpad.ui.screen.app.AppStateHolder
-import jp.kaleidot725.pulse.mvi.PulseContent
+import jp.kaleidot725.adbpad.feature.appmanager.content.app.AppManagerContent
+import jp.kaleidot725.adbpad.feature.appmanager.content.app.AppManagerViewModel
 import jp.kaleidot725.pulse.mvi.PulseHost
 import jp.kaleidot725.pulse.navigation.rememberPulseContainer
 import jp.kaleidot725.pulse.navigation.rememberPulseViewModel
@@ -19,17 +18,14 @@ fun AppManagerHost(
     rightSplitterState: SplitPaneState,
 ) {
     val koin = GlobalContext.get()
-    val viewModel = rememberPulseViewModel { koin.get<AppStateHolder>() }
+    val viewModel = rememberPulseViewModel { koin.get<AppManagerViewModel>() }
     val container = rememberPulseContainer { koin.get<AppManagerContainer> { parametersOf(listOf(viewModel)) } }
 
     PulseHost(container = container) { _, _ ->
-        PulseContent(viewModel = viewModel) { state, onAction ->
-            AppScreen(
-                state = state,
-                onAction = onAction,
-                splitterState = splitterState,
-                rightSplitterState = rightSplitterState,
-            )
-        }
+        AppManagerContent(
+            viewModel = viewModel,
+            splitterState = splitterState,
+            rightSplitterState = rightSplitterState,
+        )
     }
 }

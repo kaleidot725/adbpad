@@ -1,9 +1,8 @@
 package jp.kaleidot725.adbpad.feature.newdisplay
 
 import androidx.compose.runtime.Composable
-import jp.kaleidot725.adbpad.ui.screen.newdisplay.ScrcpyNewDisplayScreen
-import jp.kaleidot725.adbpad.ui.screen.newdisplay.ScrcpyNewDisplayStateHolder
-import jp.kaleidot725.pulse.mvi.PulseContent
+import jp.kaleidot725.adbpad.feature.newdisplay.content.newdisplay.ScrcpyNewDisplayContent
+import jp.kaleidot725.adbpad.feature.newdisplay.content.newdisplay.ScrcpyNewDisplayViewModel
 import jp.kaleidot725.pulse.mvi.PulseHost
 import jp.kaleidot725.pulse.navigation.rememberPulseContainer
 import jp.kaleidot725.pulse.navigation.rememberPulseViewModel
@@ -19,17 +18,14 @@ fun ScrcpyNewDisplayHost(
     rightSplitterState: SplitPaneState,
 ) {
     val koin = GlobalContext.get()
-    val viewModel = rememberPulseViewModel { koin.get<ScrcpyNewDisplayStateHolder>() }
+    val viewModel = rememberPulseViewModel { koin.get<ScrcpyNewDisplayViewModel>() }
     val container = rememberPulseContainer { koin.get<ScrcpyNewDisplayContainer> { parametersOf(listOf(viewModel)) } }
 
     PulseHost(container = container) { _, _ ->
-        PulseContent(viewModel = viewModel) { state, onAction ->
-            ScrcpyNewDisplayScreen(
-                state = state,
-                onAction = onAction,
-                splitterState = splitterState,
-                rightSplitterState = rightSplitterState,
-            )
-        }
+        ScrcpyNewDisplayContent(
+            viewModel = viewModel,
+            splitterState = splitterState,
+            rightSplitterState = rightSplitterState,
+        )
     }
 }

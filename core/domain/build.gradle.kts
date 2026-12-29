@@ -1,7 +1,5 @@
 plugins {
     alias(libs.plugins.multiplatform)
-    alias(libs.plugins.compose)
-    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.ktlint)
 }
@@ -13,16 +11,10 @@ kotlin {
     sourceSets {
         val jvmMain by getting {
             dependencies {
-                implementation(compose.runtime)
-                implementation(compose.ui)
-                implementation(libs.adam)
                 implementation(libs.kotlin.coroutines)
                 api(libs.kotlin.result)
-                implementation(libs.kotlin.serialization)
                 api(libs.scrcpy.kt)
-                implementation(libs.ktor.core)
-                implementation(libs.ktor.client.okhttp)
-                implementation(libs.jSystemThemeDetectorVer)
+                implementation(libs.kotlin.serialization)
             }
         }
         val jvmTest by getting {

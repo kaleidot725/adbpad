@@ -10,10 +10,7 @@ object NormalCommandFavoriteFileCreator {
     fun save(favorites: List<String>): Boolean =
         try {
             FilePathUtil.createDir()
-            FilePathUtil.getFilePath(FILE_NAME).outputStream().apply {
-                this.write(Json.encodeToString(favorites).toByteArray())
-                this.close()
-            }
+            FilePathUtil.getFilePath(FILE_NAME).writeText(Json.encodeToString(favorites))
             true
         } catch (_: IOException) {
             false

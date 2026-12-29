@@ -17,6 +17,7 @@ zoomable = "2.11.1"
 scrcpy_kt = "1.9.0"
 pulse_platform = "v4.7.0"
 navigation3 = "1.1.1"
+jewel = "0.36.0-261.24374.85"
 
 [libraries]
 adam = { module = "com.malinskiy.adam:adam", version.ref = "adam" }
@@ -37,6 +38,8 @@ scrcpy-kt = { module = "com.github.kaleidot725:ScrcpyKt", version.ref = "scrcpy_
 pulse-mvi-desktop = { module = "com.github.kaleidot725.PulsePlatform:mvi-desktop", version.ref = "pulse_platform" }
 pulse-navigation-desktop = { module = "com.github.kaleidot725.PulsePlatform:navigation-desktop", version.ref = "pulse_platform" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+jewel-int-ui-standalone = { module = "org.jetbrains.jewel:jewel-int-ui-standalone", version.ref = "jewel" }
+jewel-int-ui-decorated-window = { module = "org.jetbrains.jewel:jewel-int-ui-decorated-window", version.ref = "jewel" }
 
 [plugins]
 multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
