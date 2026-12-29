@@ -5,5 +5,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SdkPath(
     val adbDirectory: String = "",
-    val adbServerPort: Int = 30000,
+    val adbServerPort: Int = 5037,
 )

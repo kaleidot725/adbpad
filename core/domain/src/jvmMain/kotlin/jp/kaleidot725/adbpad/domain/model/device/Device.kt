@@ -8,5 +8,6 @@ data class Device(
     val name: String = "",
     val state: DeviceState,
 ) {
-    val displayName: String = if (name.isNotBlank()) name else serial
+    val displayName: String
+        get() = name.ifBlank { serial }
 }

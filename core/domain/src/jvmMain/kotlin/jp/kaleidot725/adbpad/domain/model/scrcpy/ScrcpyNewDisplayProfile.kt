@@ -6,9 +6,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/**
- * Predefined profile describing a virtual display created via `scrcpy --new-display`.
- */
 @Serializable
 data class ScrcpyNewDisplayProfile(
     val id: String,
@@ -19,10 +16,10 @@ data class ScrcpyNewDisplayProfile(
     val refreshRateHz: Int?,
     val note: String? = null,
     val options: ScrcpyOptions = ScrcpyOptions(),
-    val lastModified: Long = System.currentTimeMillis(),
+    val lastModified: Long = 0L,
 ) {
     val aspectRatio: String = calculateAspectRatio(width, height)
-    val shortSpec: String = "${max(width, height)} x ${min(width, height)} ($aspectRatio)"
+    val shortSpec: String = "${max(width, height)} × ${min(width, height)} ($aspectRatio)"
 
     companion object {
         private fun calculateAspectRatio(
@@ -30,6 +27,7 @@ data class ScrcpyNewDisplayProfile(
             height: Int,
         ): String {
             val gcdValue = gcd(width, height)
+            if (gcdValue == 0) return ""
             val w = width / gcdValue
             val h = height / gcdValue
             return "${max(w, h)}:${min(w, h)}"

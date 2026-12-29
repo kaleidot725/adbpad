@@ -1,35 +1,27 @@
 package jp.kaleidot725.adbpad.data.local
 
-import jp.kaleidot725.adbpad.domain.model.command.TextCommand
-import kotlinx.serialization.Serializable
+import jp.kaleidot725.adbpad.data.model.TextCommandSettingData
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
 object TextCommandFileCreator {
     private const val FILE_NAME = "text_command.json"
+    private val json = Json { ignoreUnknownKeys = true }
 
-    fun save(setting: TextCommandSetting): Boolean =
+    fun save(setting: TextCommandSettingData): Boolean =
         try {
             FilePathUtil.createDir()
-            FilePathUtil.getFilePath(FILE_NAME).outputStream().apply {
-                this.write(Json.encodeToString(setting).toByteArray())
-                this.close()
-            }
+            FilePathUtil.getFilePath(FILE_NAME).writeText(json.encodeToString(TextCommandSettingData.serializer(), setting))
             true
         } catch (_: IOException) {
             false
         }
 
-    fun load(): TextCommandSetting =
+    fun load(): TextCommandSettingData =
         try {
             val content = FilePathUtil.getFilePath(FILE_NAME).readText()
-            Json.decodeFromString(string = content)
+            json.decodeFromString(TextCommandSettingData.serializer(), content)
         } catch (_: Exception) {
-            TextCommandSetting()
+            TextCommandSettingData()
         }
-
-    @Serializable
-    data class TextCommandSetting(
-        val values: List<TextCommand> = emptyList(),
-    )
 }

@@ -1,19 +1,18 @@
 package jp.kaleidot725.adbpad.data.local
 
-import jp.kaleidot725.adbpad.domain.model.os.OSContext
 import java.io.File
 
 object FilePathUtil {
     fun createDir() {
         try {
             val file = File(getDirPath())
-            if (!file.exists()) file.mkdir()
+            if (!file.exists()) file.mkdirs()
         } catch (_: Exception) {
             return
         }
     }
 
-    fun getFilePath(fileName: String) = File(getDirPath() + fileName)
+    fun getFilePath(fileName: String): File = File(getDirPath() + fileName)
 
-    private fun getDirPath() = OSContext.resolveOSContext().directory
+    private fun getDirPath(): String = OSContext.resolveOSContext().directory
 }

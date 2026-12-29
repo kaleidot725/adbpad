@@ -1,10 +1,11 @@
 package jp.kaleidot725.adbpad.domain.model.screenshot
 
-import java.io.File
-
 data class Screenshot(
-    val file: File?,
+    val filePath: String?,
 ) {
+    val fileName: String
+        get() = filePath?.substringAfterLast('/')?.substringAfterLast('\\').orEmpty()
+
     companion object {
         val EMPTY = Screenshot(null)
     }

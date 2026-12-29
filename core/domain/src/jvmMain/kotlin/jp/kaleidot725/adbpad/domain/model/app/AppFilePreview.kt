@@ -1,13 +1,11 @@
 package jp.kaleidot725.adbpad.domain.model.app
 
-import java.io.File
-
 sealed interface AppFilePreview {
     val entry: AppFileEntry
 
     data class Image(
         override val entry: AppFileEntry.File,
-        val localFile: File,
+        val localFilePath: String,
     ) : AppFilePreview
 
     data class Text(

@@ -12,23 +12,21 @@ class ScrcpyNewDisplayProfileFileCreator {
             prettyPrint = true
         }
 
-    fun load(): List<ScrcpyNewDisplayProfile> {
-        return try {
+    fun load(): List<ScrcpyNewDisplayProfile> =
+        try {
             val file = FilePathUtil.getFilePath(fileName)
-            if (!file.exists()) return emptyList()
-            json.decodeFromString(file.readText())
-        } catch (e: Exception) {
+            if (!file.exists()) emptyList() else json.decodeFromString(file.readText())
+        } catch (_: Exception) {
             emptyList()
         }
-    }
 
-    fun save(profiles: List<ScrcpyNewDisplayProfile>) {
+    fun save(profiles: List<ScrcpyNewDisplayProfile>): Boolean =
         try {
             FilePathUtil.createDir()
             val file = FilePathUtil.getFilePath(fileName)
             file.writeText(json.encodeToString(profiles))
-        } catch (e: Exception) {
-            e.printStackTrace()
+            true
+        } catch (_: Exception) {
+            false
         }
-    }
 }

@@ -1,29 +1,31 @@
 package jp.kaleidot725.adbpad.domain.repository
 
+import com.github.michaelbull.result.Result
 import jp.kaleidot725.adbpad.domain.model.command.TextCommand
 import jp.kaleidot725.adbpad.domain.model.device.Device
+import jp.kaleidot725.adbpad.domain.model.error.AdbPadError
 
 interface TextCommandRepository {
-    suspend fun getAllTextCommand(): List<TextCommand>
+    suspend fun getAllTextCommand(): Result<List<TextCommand>, AdbPadError>
 
-    suspend fun addTextCommand(command: TextCommand): Boolean
+    suspend fun addTextCommand(command: TextCommand): Result<Unit, AdbPadError>
 
     suspend fun updateTextCommandTitle(
         id: String,
         title: String,
-    ): Boolean
+    ): Result<Unit, AdbPadError>
 
     suspend fun updateTextCommandValue(
         id: String,
         value: String,
-    ): Boolean
+    ): Result<Unit, AdbPadError>
 
     suspend fun updateTextCommandOption(
         id: String,
         option: TextCommand.Option,
-    ): Boolean
+    ): Result<Unit, AdbPadError>
 
-    suspend fun removeTextCommand(command: TextCommand): Boolean
+    suspend fun removeTextCommand(command: TextCommand): Result<Unit, AdbPadError>
 
     suspend fun sendCommand(
         device: Device,

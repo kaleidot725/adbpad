@@ -1,31 +1,19 @@
 package jp.kaleidot725.adbpad.domain.model.command
 
-import com.malinskiy.adam.request.shell.v1.ShellCommandRequest
 import kotlinx.serialization.Serializable
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Serializable
 data class TextCommand(
-    val id: String = UUID.randomUUID().toString(),
+    val id: String = Uuid.random().toString(),
     val title: String,
     val text: String,
     val option: Option = Option.SendWithTab,
     val isRunning: Boolean = false,
-    val lastModified: Long = System.currentTimeMillis(),
+    val lastModified: Long = 0L,
 ) {
-    val requests: List<ShellCommandRequest> get() {
-        return buildList {
-            val texts = text.split('\n')
-            texts.forEach { text ->
-                if (text.isEmpty()) {
-                    add(ShellCommandRequest(""))
-                } else {
-                    add(ShellCommandRequest("input text $text"))
-                }
-            }
-        }
-    }
-
     enum class Option {
         SendWithTab,
         SendWithNewLine,
@@ -35,6 +23,13 @@ data class TextCommand(
         fun createNew(
             title: String,
             text: String,
-        ): TextCommand = TextCommand(title = title, text = text, isRunning = false)
+            lastModified: Long = 0L,
+        ): TextCommand =
+            TextCommand(
+                title = title,
+                text = text,
+                isRunning = false,
+                lastModified = lastModified,
+            )
     }
 }

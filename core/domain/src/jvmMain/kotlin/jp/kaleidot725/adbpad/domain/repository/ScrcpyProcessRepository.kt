@@ -1,16 +1,17 @@
 package jp.kaleidot725.adbpad.domain.repository
 
-import jp.kaleidot725.scrcpykt.ScrcpyProcess
+import com.github.michaelbull.result.Result
+import jp.kaleidot725.adbpad.domain.model.device.Device
+import jp.kaleidot725.adbpad.domain.model.error.AdbPadError
+import jp.kaleidot725.adbpad.domain.model.scrcpy.ScrcpyNewDisplayProfile
 
 interface ScrcpyProcessRepository {
-    fun storeProcess(
-        deviceSerial: String,
-        process: ScrcpyProcess,
-    )
+    suspend fun launchScrcpy(device: Device): Result<Unit, AdbPadError>
 
-    fun getProcess(deviceSerial: String): ScrcpyProcess?
-
-    fun removeProcess(deviceSerial: String)
+    suspend fun launchScrcpyNewDisplay(
+        device: Device,
+        profile: ScrcpyNewDisplayProfile,
+    ): Result<Unit, AdbPadError>
 
     fun terminateAllProcesses()
 }

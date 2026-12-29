@@ -5,10 +5,4 @@ data class InstalledApp(
 ) {
     val displayName: String
         get() = packageName.substringAfterLast('.').ifBlank { packageName }
-
-    val dataDir: String
-        get() = "/data/data/$packageName"
-
-    val sdCardDataDir: String
-        get() = "/sdcard/Android/data/$packageName"
 }
