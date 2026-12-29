@@ -6,7 +6,7 @@ kotlin_result = "2.0.1"
 compose_hot_reload = "1.0.0"
 compose = "1.10.1"
 ktlint_plugin = "14.0.1"
-adam = "0.5.10"
+dadb = "2.0.0"
 junit = "6.0.3"
 koin = "4.1.1"
 system_theme_detector = "3.9.1"
@@ -20,7 +20,7 @@ navigation3 = "1.1.1"
 jewel = "0.36.0-261.24374.85"
 
 [libraries]
-adam = { module = "com.malinskiy.adam:adam", version.ref = "adam" }
+dadb = { module = "dev.mobile:dadb", version.ref = "dadb" }
 kotlin_coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlin_coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlin_coroutines" }
 kotlin_serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlin_serialization" }
