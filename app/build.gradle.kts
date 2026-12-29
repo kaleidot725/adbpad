@@ -59,6 +59,8 @@ kotlin {
             dependencies {
                 implementation(libs.junit5)
                 runtimeOnly(libs.junit.platform.launcher)
+                implementation(libs.pulse.architecture)
+                implementation(libs.konsist)
             }
         }
     }
