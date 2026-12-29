@@ -11,7 +11,7 @@ kotlin {
     sourceSets {
         val jvmMain by getting {
             dependencies {
-                implementation(libs.adam)
+                implementation(libs.dadb)
                 implementation(libs.kotlin.coroutines)
                 implementation(libs.kotlin.result)
                 implementation(libs.kotlin.serialization)

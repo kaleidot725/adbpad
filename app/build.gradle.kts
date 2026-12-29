@@ -83,7 +83,7 @@ compose.desktop {
 
         nativeDistributions {
             packageName = "AdbPad"
-            packageVersion = "3.9.0"
+            packageVersion = "4.0.0"
             description = "Android Debug Bridge GUI Application for easier device management"
             copyright = "© 2026 kaleidot725. All rights reserved."
             vendor = "kaleidot725"

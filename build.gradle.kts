@@ -9,7 +9,7 @@ plugins {
 
 allprojects {
     group = "jp.kaleidot725"
-    version = "3.9.0"
+    version = "4.0.0"
 }
 
 subprojects {

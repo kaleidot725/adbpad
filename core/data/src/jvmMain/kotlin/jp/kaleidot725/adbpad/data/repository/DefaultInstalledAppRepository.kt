@@ -3,9 +3,9 @@ package jp.kaleidot725.adbpad.data.repository
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import dadb.InstallResult
+import dadb.SyncResult
 import jp.kaleidot725.adbpad.data.local.AdbClient
-import jp.kaleidot725.adbpad.data.local.AdbInstallResult
-import jp.kaleidot725.adbpad.data.local.AdbSyncResult
 import jp.kaleidot725.adbpad.data.model.ShellOutput
 import jp.kaleidot725.adbpad.domain.model.app.AppDataDirectory
 import jp.kaleidot725.adbpad.domain.model.app.AppFileEntry
@@ -53,8 +53,8 @@ class DefaultInstalledAppRepository(
             try {
                 val packageFile = File(packageFilePath)
                 when (val result = adbClient.install(device.serial, packageFile, reinstall = true)) {
-                    is AdbInstallResult.Success -> Ok(Unit)
-                    is AdbInstallResult.Failure -> Err(AdbPadError.Adb(result.reason))
+                    is InstallResult.Success -> Ok(Unit)
+                    is InstallResult.Failure -> Err(AdbPadError.Adb(result.reason))
                 }
             } catch (exception: Exception) {
                 if (exception is CancellationException) throw exception
@@ -166,7 +166,7 @@ class DefaultInstalledAppRepository(
                     pushPrivateDataFile(device, source, privateDataPath, destination.name)
                 } else {
                     val pushResult = adbClient.push(device.serial, source, destination.path)
-                    if (pushResult is AdbSyncResult.Failure) {
+                    if (pushResult is SyncResult.Failure) {
                         throw IOException("Failed to overwrite ${destination.name}: ${pushResult.reason}")
                     }
                 }
@@ -197,7 +197,7 @@ class DefaultInstalledAppRepository(
                     pushPrivateDataFile(device, source, privateDataPath, source.name)
                 } else {
                     val pushResult = adbClient.push(device.serial, source, destinationPath)
-                    if (pushResult is AdbSyncResult.Failure) {
+                    if (pushResult is SyncResult.Failure) {
                         throw IOException("Failed to upload ${source.name}: ${pushResult.reason}")
                     }
                 }
@@ -334,7 +334,7 @@ class DefaultInstalledAppRepository(
         }
 
         val pullResult = adbClient.pull(device.serial, localFile, entry.path)
-        if (pullResult is AdbSyncResult.Failure) {
+        if (pullResult is SyncResult.Failure) {
             throw IOException("Failed to load ${entry.name}: ${pullResult.reason}")
         }
     }
@@ -348,7 +348,7 @@ class DefaultInstalledAppRepository(
         val remoteTempFile = "/data/local/tmp/adbpad-${System.nanoTime()}-${source.name.toSafeRemoteFileName()}"
         try {
             val pushResult = adbClient.push(device.serial, source, remoteTempFile, mode = 0b110100100)
-            if (pushResult is AdbSyncResult.Failure) {
+            if (pushResult is SyncResult.Failure) {
                 throw IOException("Failed to upload ${source.name}: ${pushResult.reason}")
             }
             val result =
