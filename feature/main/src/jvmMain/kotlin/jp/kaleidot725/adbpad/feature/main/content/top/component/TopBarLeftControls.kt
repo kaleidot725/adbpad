@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RefreshCcw
 import com.composables.icons.lucide.Settings2
-import com.composables.icons.lucide.Smartphone
 import jp.kaleidot725.adbpad.domain.model.device.Device
 import jp.kaleidot725.adbpad.domain.model.device.DeviceState
 import jp.kaleidot725.adbpad.feature.main.content.top.TopAction
@@ -53,8 +52,6 @@ fun TopBarLeftControls(
     topState: TopState,
     onTopAction: (TopAction) -> Unit,
     onOpenDeviceSettings: (Device) -> Unit,
-    isMirrorPaneVisible: Boolean = false,
-    onToggleMirrorPane: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalAppStrings.current
@@ -83,13 +80,6 @@ fun TopBarLeftControls(
             icon = Lucide.RefreshCcw,
             onClick = { onTopAction(TopAction.Refresh) },
             rotateOnPress = true,
-        )
-
-        TitleBarCompactIconButton(
-            tooltip = strings.mirrorToggleTooltip,
-            icon = Lucide.Smartphone,
-            onClick = onToggleMirrorPane,
-            isSelected = isMirrorPaneVisible,
         )
 
         TitleBarCompactIconButton(

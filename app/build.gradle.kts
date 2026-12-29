@@ -53,7 +53,6 @@ kotlin {
                 implementation(project(":feature:appmanager"))
                 implementation(project(":feature:setting"))
                 implementation(project(":feature:devicesetting"))
-                implementation(project(":feature:mirror"))
             }
         }
         val jvmTest by getting {

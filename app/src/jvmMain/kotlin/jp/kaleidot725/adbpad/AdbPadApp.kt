@@ -19,7 +19,6 @@ import jp.kaleidot725.adbpad.feature.command.CommandHost
 import jp.kaleidot725.adbpad.feature.main.MainHost
 import jp.kaleidot725.adbpad.feature.main.content.top.TopAction
 import jp.kaleidot725.adbpad.feature.main.content.top.TopState
-import jp.kaleidot725.adbpad.feature.mirror.MirrorHost
 import jp.kaleidot725.adbpad.feature.newdisplay.ScrcpyNewDisplayHost
 import jp.kaleidot725.adbpad.feature.screenshot.ScreenshotHost
 import jp.kaleidot725.adbpad.feature.text.TextCommandHost
@@ -46,10 +45,6 @@ fun AdbPadApp(
     onRailDragDelta: (Dp) -> Unit = {},
     onRailDragEnd: () -> Unit = {},
     onTopStateSync: ((TopState, (TopAction) -> Unit) -> Unit)? = null,
-    isMirrorPaneVisible: Boolean = false,
-    mirrorPaneWidth: Dp = 380.dp,
-    onMirrorPaneResizeDelta: (Dp) -> Unit = {},
-    onCloseMirrorPane: () -> Unit = {},
 ) {
     val backStack = remember { mutableStateListOf<NavKey>(MainRoute) }
 
@@ -103,18 +98,6 @@ fun AdbPadApp(
                                 rightSplitterState = rightSplitterState,
                             )
                         },
-                        rightContent =
-                            if (isMirrorPaneVisible) {
-                                {
-                                    MirrorHost(
-                                        onClose = onCloseMirrorPane,
-                                        paneWidth = mirrorPaneWidth,
-                                        onResizeDelta = onMirrorPaneResizeDelta,
-                                    )
-                                }
-                            } else {
-                                null
-                            },
                     )
                 }
             },
