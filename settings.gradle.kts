@@ -9,7 +9,6 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         google()
-        gradlePluginPortal()
         mavenCentral()
         maven("https://jitpack.io")
     }
@@ -20,7 +19,17 @@ plugins {
 }
 
 rootProject.name = "adbpad"
+
+include(":app")
 include(":core:util")
-include(":core:data")
 include(":core:domain")
-include(":core:view")
+include(":core:data")
+include(":core:ui")
+include(":feature:main")
+include(":feature:command")
+include(":feature:text")
+include(":feature:screenshot")
+include(":feature:newdisplay")
+include(":feature:appmanager")
+include(":feature:setting")
+include(":feature:devicesetting")
