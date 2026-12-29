@@ -35,6 +35,7 @@ import jp.kaleidot725.adbpad.domain.model.setting.Appearance
 import jp.kaleidot725.adbpad.domain.model.setting.FontScale
 import jp.kaleidot725.adbpad.domain.model.setting.WindowSize
 import jp.kaleidot725.adbpad.domain.model.setting.WindowSizePreset
+import jp.kaleidot725.adbpad.domain.repository.DeviceMirrorRepository
 import jp.kaleidot725.adbpad.domain.repository.SettingRepository
 import jp.kaleidot725.adbpad.domain.usecase.ShutdownAppUseCase
 import jp.kaleidot725.adbpad.feature.main.content.top.TopAction
@@ -73,6 +74,9 @@ private val RAIL_COLLAPSE_THRESHOLD = 120.dp
 private val RAIL_MAX_EXPANDED_WIDTH = 280.dp
 private val RAIL_COLLAPSED_WIDTH = 44.dp
 private val RAIL_DEFAULT_EXPANDED_WIDTH = 208.dp
+private val MIRROR_MIN_WIDTH = 260.dp
+private val MIRROR_DEFAULT_WIDTH = 380.dp
+private val MIRROR_MAX_WIDTH = 760.dp
 private val TITLE_CENTER_VISIBLE_BREAKPOINT = 1080.dp
 
 fun main() {
@@ -106,6 +110,7 @@ fun main() {
 
     val koin = GlobalContext.get()
     val settingRepository = koin.get<SettingRepository>()
+    val deviceMirrorRepository = koin.get<DeviceMirrorRepository>()
     val shutdownAppUseCase = koin.get<ShutdownAppUseCase>()
     val initialSize = runBlocking { settingRepository.getWindowSize().getOr(WindowSize.DEFAULT).normalized() }
     val initialLanguage = runBlocking { settingRepository.getLanguage().getOr(LanguageType.ENGLISH) }
@@ -126,6 +131,14 @@ fun main() {
         var appliedWindowSize by remember { mutableStateOf(initialSize) }
         var showSettingsWindow by remember { mutableStateOf(false) }
         var deviceSettingsTarget by remember { mutableStateOf<Device?>(null) }
+        var isMirrorPaneVisible by remember { mutableStateOf(false) }
+        var mirrorPaneWidth by remember { mutableStateOf(MIRROR_DEFAULT_WIDTH) }
+
+        LaunchedEffect(deviceMirrorRepository) {
+            deviceMirrorRepository.openPaneRequests.collect {
+                isMirrorPaneVisible = true
+            }
+        }
 
         var isRailCollapsed by remember { mutableStateOf(false) }
         var railExpandedWidth by remember { mutableStateOf(RAIL_DEFAULT_EXPANDED_WIDTH) }
@@ -163,6 +176,7 @@ fun main() {
                 state = windowState,
                 alwaysOnTop = isAlwaysOnTop,
                 onCloseRequest = {
+                    runBlocking { deviceMirrorRepository.stop() }
                     shutdownAppUseCase()
                     exitApplication()
                 },
@@ -190,6 +204,8 @@ fun main() {
                                 topState = topBarState,
                                 onTopAction = topBarActionHandler,
                                 onOpenDeviceSettings = { device -> deviceSettingsTarget = device },
+                                isMirrorPaneVisible = isMirrorPaneVisible,
+                                onToggleMirrorPane = { isMirrorPaneVisible = !isMirrorPaneVisible },
                             )
                         }
                     }
@@ -330,6 +346,12 @@ fun main() {
                         topBarState = nextState
                         topBarActionHandler = nextHandler
                     },
+                    isMirrorPaneVisible = isMirrorPaneVisible,
+                    mirrorPaneWidth = mirrorPaneWidth,
+                    onMirrorPaneResizeDelta = { deltaDp ->
+                        mirrorPaneWidth = (mirrorPaneWidth - deltaDp).coerceIn(MIRROR_MIN_WIDTH, MIRROR_MAX_WIDTH)
+                    },
+                    onCloseMirrorPane = { isMirrorPaneVisible = false },
                 )
             }
         }

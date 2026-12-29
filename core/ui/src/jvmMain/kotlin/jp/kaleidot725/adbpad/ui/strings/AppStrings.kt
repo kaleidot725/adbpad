@@ -205,6 +205,12 @@ interface AppStrings {
     val settingAdbPortPlaceholder: String
     val settingScrcpyDesc: String
     val settingScrcpyPathPlaceholder: String
+    val mirrorTitle: String
+    val mirrorToggleTooltip: String
+    val mirrorStart: String
+    val mirrorStop: String
+    val mirrorConnecting: String
+    val mirrorNoDevice: String
     val accentColorBlue: String
     val accentColorPurple: String
     val accentColorGreen: String

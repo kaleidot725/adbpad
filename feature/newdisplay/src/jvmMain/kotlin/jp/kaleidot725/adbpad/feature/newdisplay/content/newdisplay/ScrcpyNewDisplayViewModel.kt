@@ -5,6 +5,7 @@ import jp.kaleidot725.adbpad.domain.model.device.ScrcpyOptions
 import jp.kaleidot725.adbpad.domain.model.scrcpy.ScrcpyNewDisplayProfile
 import jp.kaleidot725.adbpad.domain.model.sort.SortType
 import jp.kaleidot725.adbpad.domain.repository.AppRefreshRepository
+import jp.kaleidot725.adbpad.domain.repository.DeviceMirrorRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceRepository
 import jp.kaleidot725.adbpad.domain.repository.ScrcpyNewDisplayProfileRepository
 import jp.kaleidot725.adbpad.domain.repository.ScrcpyProcessRepository
@@ -18,6 +19,7 @@ class ScrcpyNewDisplayViewModel(
     private val deviceRepository: DeviceRepository,
     private val profileRepository: ScrcpyNewDisplayProfileRepository,
     private val scrcpyProcessRepository: ScrcpyProcessRepository,
+    private val deviceMirrorRepository: DeviceMirrorRepository,
     private val appRefreshRepository: AppRefreshRepository,
 ) : PulseViewModel<
         ScrcpyNewDisplayState,
@@ -227,7 +229,12 @@ class ScrcpyNewDisplayViewModel(
 
         update { copy(isLaunching = true, feedback = ScrcpyNewDisplayFeedback.None) }
         coroutineScope.launch {
-            val result = scrcpyProcessRepository.launchScrcpyNewDisplay(device, selectedProfile)
+            val result =
+                if (deviceMirrorRepository.isEmbeddedSupported.value) {
+                    deviceMirrorRepository.startVirtualDisplay(device, selectedProfile)
+                } else {
+                    scrcpyProcessRepository.launchScrcpyNewDisplay(device, selectedProfile)
+                }
             update {
                 copy(
                     isLaunching = false,

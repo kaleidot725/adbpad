@@ -17,6 +17,10 @@ import jp.kaleidot725.adbpad.feature.main.MainContainer
 import jp.kaleidot725.adbpad.feature.main.MainUnicast
 import jp.kaleidot725.adbpad.feature.main.content.main.MainViewModel
 import jp.kaleidot725.adbpad.feature.main.content.top.TopViewModel
+import jp.kaleidot725.adbpad.feature.mirror.MirrorBroadcast
+import jp.kaleidot725.adbpad.feature.mirror.MirrorContainer
+import jp.kaleidot725.adbpad.feature.mirror.MirrorUnicast
+import jp.kaleidot725.adbpad.feature.mirror.content.mirror.MirrorViewModel
 import jp.kaleidot725.adbpad.feature.newdisplay.ScrcpyNewDisplayBroadcast
 import jp.kaleidot725.adbpad.feature.newdisplay.ScrcpyNewDisplayContainer
 import jp.kaleidot725.adbpad.feature.newdisplay.ScrcpyNewDisplayUnicast
@@ -59,7 +63,7 @@ val featureModule =
             ScreenshotContainer(viewModels = viewModels)
         }
 
-        factory { ScrcpyNewDisplayViewModel(get(), get(), get(), get()) }
+        factory { ScrcpyNewDisplayViewModel(get(), get(), get(), get(), get()) }
         factory { (viewModels: List<PulseViewModel<*, *, *, ScrcpyNewDisplayBroadcast, ScrcpyNewDisplayUnicast>>) ->
             ScrcpyNewDisplayContainer(viewModels = viewModels)
         }
@@ -77,5 +81,10 @@ val featureModule =
         factory { DeviceSettingsViewModel(get(), get(), get()) }
         factory { (viewModels: List<PulseViewModel<*, *, *, DeviceSettingsBroadcast, DeviceSettingsUnicast>>) ->
             DeviceSettingsContainer(viewModels = viewModels)
+        }
+
+        factory { MirrorViewModel(get(), get()) }
+        factory { (viewModels: List<PulseViewModel<*, *, *, MirrorBroadcast, MirrorUnicast>>) ->
+            MirrorContainer(viewModels = viewModels)
         }
     }
