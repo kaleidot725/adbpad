@@ -6,20 +6,12 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-repositories {
-    google()
-    mavenCentral()
-    maven("https://jitpack.io")
-}
-
 kotlin {
     jvm()
     jvmToolchain(17)
 
     sourceSets {
         val jvmMain by getting {
-            kotlin.srcDirs("main/kotlin")
-            resources.srcDirs("main/resources")
             dependencies {
                 implementation(compose.runtime)
                 implementation(compose.ui)
@@ -27,15 +19,21 @@ kotlin {
                 implementation(libs.kotlin.coroutines)
                 api(libs.kotlin.result)
                 implementation(libs.kotlin.serialization)
-                implementation(libs.scrcpy.kt)
+                api(libs.scrcpy.kt)
                 implementation(libs.ktor.core)
                 implementation(libs.ktor.client.okhttp)
                 implementation(libs.jSystemThemeDetectorVer)
             }
         }
         val jvmTest by getting {
-            kotlin.srcDirs("test/kotlin")
-            resources.srcDirs("test/resources")
+            dependencies {
+                implementation(libs.junit5)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
         }
     }
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
 }
