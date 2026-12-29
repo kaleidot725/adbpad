@@ -5,14 +5,21 @@ import com.github.michaelbull.result.Result
 import jp.kaleidot725.adbpad.domain.model.device.Device
 import jp.kaleidot725.adbpad.domain.model.device.DeviceState
 import jp.kaleidot725.adbpad.domain.model.error.AdbPadError
+import jp.kaleidot725.adbpad.domain.model.mirror.MirrorFrame
+import jp.kaleidot725.adbpad.domain.model.mirror.MirrorSessionState
+import jp.kaleidot725.adbpad.domain.model.mirror.MirrorStream
+import jp.kaleidot725.adbpad.domain.model.mirror.MirrorTouchAction
 import jp.kaleidot725.adbpad.domain.model.scrcpy.ScrcpyNewDisplayProfile
 import jp.kaleidot725.adbpad.domain.repository.AppRefreshRepository
+import jp.kaleidot725.adbpad.domain.repository.DeviceMirrorRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceRepository
 import jp.kaleidot725.adbpad.domain.repository.ScrcpyNewDisplayProfileRepository
 import jp.kaleidot725.adbpad.domain.repository.ScrcpyProcessRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -130,7 +137,7 @@ class ScrcpyNewDisplayViewModelTest {
         }
 
     @Test
-    fun `launchSelectedProfile launches external scrcpy`() =
+    fun `launchSelectedProfile uses embedded mirror when supported and falls back to external scrcpy otherwise`() =
         runBlocking {
             val device = Device("emulator-5554", "Pixel", DeviceState.DEVICE)
             val profile =
@@ -144,18 +151,36 @@ class ScrcpyNewDisplayViewModelTest {
                 )
             val deviceRepo = FakeDeviceRepository().apply { selectDevice(device) }
             val scrcpyRepo = FakeScrcpyProcessRepository()
+            val mirrorRepo = FakeMirrorRepository(embeddedSupported = true)
 
-            val vm =
+            val embeddedVm =
                 createViewModel(
                     initialProfiles = listOf(profile),
                     deviceRepo = deviceRepo,
                     scrcpyRepo = scrcpyRepo,
+                    mirrorRepo = mirrorRepo,
                 )
-            vm.onSetup()
-            awaitCondition { vm.state.value.selectedDevice == device && vm.state.value.selectedProfile != null }
+            embeddedVm.onSetup()
+            awaitCondition { embeddedVm.state.value.selectedDevice == device && embeddedVm.state.value.selectedProfile != null }
 
-            vm.onAction(ScrcpyNewDisplayAction.LaunchSelectedProfile)
-            awaitCondition { vm.state.value.feedback == ScrcpyNewDisplayFeedback.Success }
+            embeddedVm.onAction(ScrcpyNewDisplayAction.LaunchSelectedProfile)
+            awaitCondition { embeddedVm.state.value.feedback == ScrcpyNewDisplayFeedback.Success }
+            assertEquals(listOf("tablet"), mirrorRepo.startedVirtualProfileIds)
+            assertTrue(scrcpyRepo.launchedProfileIds.isEmpty())
+
+            val fallbackMirrorRepo = FakeMirrorRepository(embeddedSupported = false)
+            val fallbackVm =
+                createViewModel(
+                    initialProfiles = listOf(profile),
+                    deviceRepo = deviceRepo,
+                    scrcpyRepo = scrcpyRepo,
+                    mirrorRepo = fallbackMirrorRepo,
+                )
+            fallbackVm.onSetup()
+            awaitCondition { fallbackVm.state.value.selectedDevice == device && fallbackVm.state.value.selectedProfile != null }
+
+            fallbackVm.onAction(ScrcpyNewDisplayAction.LaunchSelectedProfile)
+            awaitCondition { fallbackVm.state.value.feedback == ScrcpyNewDisplayFeedback.Success }
             assertEquals(listOf("tablet"), scrcpyRepo.launchedProfileIds)
         }
 
@@ -164,11 +189,13 @@ class ScrcpyNewDisplayViewModelTest {
         profileRepo: FakeProfileRepository = FakeProfileRepository(initialProfiles.toMutableList()),
         deviceRepo: FakeDeviceRepository = FakeDeviceRepository(),
         scrcpyRepo: FakeScrcpyProcessRepository = FakeScrcpyProcessRepository(),
+        mirrorRepo: FakeMirrorRepository = FakeMirrorRepository(embeddedSupported = true),
     ): ScrcpyNewDisplayViewModel =
         ScrcpyNewDisplayViewModel(
             deviceRepository = deviceRepo,
             profileRepository = profileRepo,
             scrcpyProcessRepository = scrcpyRepo,
+            deviceMirrorRepository = mirrorRepo,
             appRefreshRepository = FakeAppRefreshRepository(),
         )
 
@@ -226,6 +253,71 @@ class ScrcpyNewDisplayViewModelTest {
         }
 
         override fun terminateAllProcesses() {}
+    }
+
+    private class FakeMirrorRepository(
+        embeddedSupported: Boolean,
+    ) : DeviceMirrorRepository {
+        val startedVirtualProfileIds = mutableListOf<String>()
+        override val isEmbeddedSupported: StateFlow<Boolean> = MutableStateFlow(embeddedSupported)
+        override val streams: StateFlow<List<MirrorStream>> = MutableStateFlow(emptyList())
+        override val activeStreamId: StateFlow<String?> = MutableStateFlow(null)
+        override val latestFrames: StateFlow<Map<String, MirrorFrame>> = MutableStateFlow(emptyMap())
+        override val openPaneRequests: Flow<Unit> = MutableSharedFlow(extraBufferCapacity = 4)
+        override val sessionState: StateFlow<MirrorSessionState> = MutableStateFlow(MirrorSessionState.Idle)
+        override val latestFrame: StateFlow<MirrorFrame?> = MutableStateFlow(null)
+
+        override suspend fun start(
+            device: Device,
+            activate: Boolean,
+        ): Result<Unit, AdbPadError> = Ok(Unit)
+
+        override suspend fun startVirtualDisplay(
+            device: Device,
+            profile: ScrcpyNewDisplayProfile,
+        ): Result<Unit, AdbPadError> {
+            startedVirtualProfileIds.add(profile.id)
+            return Ok(Unit)
+        }
+
+        override fun selectStream(streamId: String) {}
+
+        override suspend fun reconnectStream(streamId: String): Result<Unit, AdbPadError> = Ok(Unit)
+
+        override suspend fun closeStream(streamId: String) {}
+
+        override suspend fun stop() {}
+
+        override suspend fun sendTouch(
+            streamId: String,
+            action: MirrorTouchAction,
+            x: Int,
+            y: Int,
+            screenWidth: Int,
+            screenHeight: Int,
+        ) {}
+
+        override suspend fun sendScroll(
+            streamId: String,
+            x: Int,
+            y: Int,
+            screenWidth: Int,
+            screenHeight: Int,
+            horizontalScroll: Float,
+            verticalScroll: Float,
+        ) {}
+
+        override suspend fun sendKeyCode(
+            streamId: String,
+            keyCode: Int,
+            isDown: Boolean,
+            metaState: Int,
+        ) {}
+
+        override suspend fun sendText(
+            streamId: String,
+            text: String,
+        ) {}
     }
 
     private class FakeAppRefreshRepository : AppRefreshRepository {

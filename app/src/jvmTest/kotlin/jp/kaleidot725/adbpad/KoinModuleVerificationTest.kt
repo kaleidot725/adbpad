@@ -7,6 +7,7 @@ import jp.kaleidot725.adbpad.domain.repository.AdbServerRepository
 import jp.kaleidot725.adbpad.domain.repository.AppRefreshRepository
 import jp.kaleidot725.adbpad.domain.repository.AppThemeRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceControlCommandRepository
+import jp.kaleidot725.adbpad.domain.repository.DeviceMirrorRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceSettingsRepository
 import jp.kaleidot725.adbpad.domain.repository.InstalledAppRepository
@@ -31,6 +32,8 @@ import jp.kaleidot725.adbpad.feature.devicesetting.content.devicesetting.DeviceS
 import jp.kaleidot725.adbpad.feature.main.MainContainer
 import jp.kaleidot725.adbpad.feature.main.content.main.MainViewModel
 import jp.kaleidot725.adbpad.feature.main.content.top.TopViewModel
+import jp.kaleidot725.adbpad.feature.mirror.MirrorContainer
+import jp.kaleidot725.adbpad.feature.mirror.content.mirror.MirrorViewModel
 import jp.kaleidot725.adbpad.feature.newdisplay.ScrcpyNewDisplayContainer
 import jp.kaleidot725.adbpad.feature.newdisplay.content.newdisplay.ScrcpyNewDisplayViewModel
 import jp.kaleidot725.adbpad.feature.screenshot.ScreenshotContainer
@@ -70,6 +73,7 @@ class KoinModuleVerificationTest {
             assertNotNull(koin.get<InstalledAppRepository>())
             assertNotNull(koin.get<ScrcpyProcessRepository>())
             assertNotNull(koin.get<ScrcpyNewDisplayProfileRepository>())
+            assertNotNull(koin.get<DeviceMirrorRepository>())
 
             // Use cases
             assertNotNull(koin.get<GetNormalCommandGroupUseCase>())
@@ -102,6 +106,9 @@ class KoinModuleVerificationTest {
 
             val deviceSettingsVm = koin.get<DeviceSettingsViewModel>()
             assertNotNull(koin.get<DeviceSettingsContainer> { parametersOf(listOf(deviceSettingsVm)) })
+
+            val mirrorVm = koin.get<MirrorViewModel>()
+            assertNotNull(koin.get<MirrorContainer> { parametersOf(listOf(mirrorVm)) })
         } finally {
             app.close()
         }

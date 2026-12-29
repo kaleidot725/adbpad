@@ -6,6 +6,7 @@ import jp.kaleidot725.adbpad.data.repository.DefaultAdbServerRepository
 import jp.kaleidot725.adbpad.data.repository.DefaultAppRefreshRepository
 import jp.kaleidot725.adbpad.data.repository.DefaultAppThemeRepository
 import jp.kaleidot725.adbpad.data.repository.DefaultDeviceControlCommandRepository
+import jp.kaleidot725.adbpad.data.repository.DefaultDeviceMirrorRepository
 import jp.kaleidot725.adbpad.data.repository.DefaultDeviceRepository
 import jp.kaleidot725.adbpad.data.repository.DefaultDeviceSettingsRepository
 import jp.kaleidot725.adbpad.data.repository.DefaultInstalledAppRepository
@@ -21,6 +22,7 @@ import jp.kaleidot725.adbpad.domain.repository.AdbServerRepository
 import jp.kaleidot725.adbpad.domain.repository.AppRefreshRepository
 import jp.kaleidot725.adbpad.domain.repository.AppThemeRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceControlCommandRepository
+import jp.kaleidot725.adbpad.domain.repository.DeviceMirrorRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceRepository
 import jp.kaleidot725.adbpad.domain.repository.DeviceSettingsRepository
 import jp.kaleidot725.adbpad.domain.repository.InstalledAppRepository
@@ -53,4 +55,5 @@ val dataModule =
         single<InstalledAppRepository> { DefaultInstalledAppRepository(get()) }
         single<ScrcpyProcessRepository> { DefaultScrcpyProcessRepository(get(), get()) }
         single<ScrcpyNewDisplayProfileRepository> { DefaultScrcpyNewDisplayProfileRepository(get()) }
+        single<DeviceMirrorRepository> { DefaultDeviceMirrorRepository(get()) }
     }
